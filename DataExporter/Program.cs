@@ -1,4 +1,7 @@
-using DataExporter.Services;
+using DataExporter.Services.Implementation;
+using DataExporter.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DataExporter
 {
@@ -9,10 +12,13 @@ namespace DataExporter
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
+            builder.Services.AddAutoMapper(typeof(Program));
             builder.Services.AddControllers();
-            builder.Services.AddDbContext<ExporterDbContext>();
-            builder.Services.AddScoped<PolicyService>();
+            builder.Services.AddDbContext<ExporterDbContext>(options =>
+                options.UseInMemoryDatabase("ExporterDb"));
+            builder.Services.AddScoped<IPolicyService, PolicyService>();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
@@ -22,6 +28,9 @@ namespace DataExporter
 
             app.UseAuthorization();
 
+            app.UseSwagger();
+
+            app.UseSwaggerUI();
 
             app.MapControllers();
 
